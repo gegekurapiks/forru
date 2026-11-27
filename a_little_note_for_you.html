@@ -1,0 +1,1214 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>a little note for you</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Cormorant Garamond (Serif), Caveat (Handwritten), Plus Jakarta Sans (Clean Sans) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            snow: '#F8FAFC',
+            ice: {
+              50: '#F0F9FF',
+              100: '#E0F2FE',
+              200: '#BAE6FD',
+              300: '#7DD3FC',
+              400: '#38BDF8',
+            },
+            frost: {
+              100: '#F1F5F9',
+              200: '#E2E8F0',
+              300: '#CBD5E1',
+              400: '#94A3B8',
+              600: '#475569',
+              700: '#334155',
+            }
+          },
+          fontFamily: {
+            serif: ['"Cormorant Garamond"', 'Georgia', 'serif'],
+            hand: ['"Caveat"', 'cursive'],
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    :root {
+      --bg-pure: #FFFFFF;
+      --bg-snow: #F8FAFC;
+      --ice-light: #E0F2FE;
+      --ice-mid: #BAE6FD;
+      --ice-accent: #7DD3FC;
+      --silver: #CBD5E1;
+      --charcoal: #334155;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      min-height: 100dvh;
+      background: radial-gradient(circle at 50% 0%, #F0F9FF 0%, #FFFFFF 55%, #F8FAFC 100%);
+      color: var(--charcoal);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      overflow-x: hidden;
+      user-select: none;
+    }
+
+    /* Frosted Glass Card Surface */
+    .glass-card {
+      background: rgba(255, 255, 255, 0.78);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1.5px solid rgba(255, 255, 255, 0.95);
+      box-shadow: 
+        0 20px 50px -12px rgba(148, 163, 184, 0.18),
+        0 4px 20px -2px rgba(186, 230, 253, 0.25),
+        inset 0 1px 1px rgba(255, 255, 255, 1);
+    }
+
+    /* Subtle Diary Lined Texture */
+    .diary-paper {
+      background-color: rgba(255, 255, 255, 0.88);
+      background-image: linear-gradient(to bottom, transparent 31px, rgba(203, 213, 225, 0.28) 32px);
+      background-size: 100% 32px;
+      line-height: 32px;
+    }
+
+    /* View Transitions */
+    .view-section {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(18px) scale(0.985);
+      transition: opacity 0.75s cubic-bezier(0.22, 1, 0.36, 1), 
+                  transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+      z-index: 10;
+    }
+
+    .view-section.active {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateY(0) scale(1);
+      position: relative;
+    }
+
+    .view-section.exiting {
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(-22px) scale(0.97);
+    }
+
+    /* 3D Envelope Mechanics */
+    .envelope-stage {
+      perspective: 1100px;
+    }
+
+    .envelope-wrapper {
+      position: relative;
+      width: 100%;
+      max-width: 390px;
+      transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .envelope-wrapper:hover {
+      transform: translateY(-4px);
+    }
+
+    .envelope-flap {
+      transform-origin: top center;
+      transition: transform 0.85s cubic-bezier(0.34, 1.3, 0.64, 1), z-index 0.3s ease;
+      transform-style: preserve-3d;
+      z-index: 20;
+    }
+
+    .envelope-open .envelope-flap {
+      transform: rotateX(180deg);
+      z-index: 5;
+    }
+
+    .letter-peek {
+      transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.25s, opacity 0.6s ease 0.25s;
+      transform: translateY(0);
+    }
+
+    .envelope-open .letter-peek {
+      transform: translateY(-85px);
+    }
+
+    .wax-seal {
+      transition: transform 0.5s ease, opacity 0.4s ease;
+    }
+
+    .envelope-open .wax-seal {
+      transform: scale(0.7) rotate(-15deg);
+      opacity: 0;
+    }
+
+    /* Puppy & Floating Animations */
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-7px) rotate(1.2deg); }
+    }
+
+    @keyframes tailWag {
+      0%, 100% { transform: rotate(-10deg); }
+      50% { transform: rotate(22deg); }
+    }
+
+    @keyframes earWiggle {
+      0%, 100% { transform: rotate(0deg); }
+      25% { transform: rotate(-5deg); }
+      75% { transform: rotate(4deg); }
+    }
+
+    @keyframes twinkle {
+      0%, 100% { opacity: 0.35; transform: scale(0.9); }
+      50% { opacity: 0.95; transform: scale(1.15); }
+    }
+
+    @keyframes spinDisc {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    .animate-float {
+      animation: floatSlow 4.5s ease-in-out infinite;
+    }
+
+    .animate-tail {
+      transform-origin: 18px 82px;
+      animation: tailWag 0.55s ease-in-out infinite;
+    }
+
+    .animate-ear {
+      transform-origin: 50% 25%;
+      animation: earWiggle 3.8s ease-in-out infinite;
+    }
+
+    .animate-twinkle {
+      animation: twinkle 3.2s ease-in-out infinite;
+    }
+
+    .spin-disc {
+      animation: spinDisc 6s linear infinite;
+    }
+
+    /* Soft Icy Button Styling */
+    .btn-winter {
+      background: linear-gradient(135deg, #FFFFFF 0%, #E0F2FE 55%, #BAE6FD 100%);
+      border: 1.5px solid #FFFFFF;
+      color: #334155;
+      box-shadow: 
+        0 8px 22px -6px rgba(125, 211, 252, 0.55),
+        0 2px 6px rgba(148, 163, 184, 0.15),
+        inset 0 1px 1px rgba(255, 255, 255, 0.95);
+      transition: all 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .btn-winter:hover {
+      transform: translateY(-2px) scale(1.025);
+      box-shadow: 
+        0 14px 28px -6px rgba(125, 211, 252, 0.75),
+        0 4px 12px rgba(148, 163, 184, 0.2),
+        inset 0 1px 2px rgba(255, 255, 255, 1);
+      background: linear-gradient(135deg, #FFFFFF 0%, #BAE6FD 65%, #7DD3FC 100%);
+    }
+
+    .btn-winter:active {
+      transform: translateY(0) scale(0.98);
+    }
+
+    /* Runaway NO Button Smooth Dodge */
+    #noBtn {
+      background: rgba(248, 250, 252, 0.92);
+      border: 1.5px solid #CBD5E1;
+      color: #64748B;
+      box-shadow: 0 6px 16px -4px rgba(148, 163, 184, 0.22);
+      transition: left 0.34s cubic-bezier(0.22, 1, 0.36, 1),
+                  top 0.34s cubic-bezier(0.22, 1, 0.36, 1),
+                  transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+      touch-action: none;
+      user-select: none;
+    }
+
+    /* Background Canvas Layers */
+    #snowCanvas, #celebrationCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+
+    #snowCanvas {
+      z-index: 1;
+    }
+
+    #celebrationCanvas {
+      z-index: 30;
+    }
+
+    /* Subtle Scrollbar if viewport is very short */
+    ::-webkit-scrollbar {
+      width: 5px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #CBD5E1;
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="relative antialiased selection:bg-ice-200 selection:text-frost-700">
+
+  <!-- Background Audio: Last.m4a -->
+  <audio id="bgMusic" loop preload="auto">
+    <source src="Last.m4a" type="audio/mp4" />
+    <source src="Last.m4a" type="audio/x-m4a" />
+  </audio>
+  <!-- Hidden optional file input in case user tests standalone without local Last.m4a -->
+  <input type="file" id="audioFallbackInput" accept="audio/*" class="hidden" />
+
+  <!-- Ambient Winter Snowflakes Canvas -->
+  <canvas id="snowCanvas"></canvas>
+
+  <!-- Celebration Effects Canvas (Paw Prints, White/Icy-Blue Hearts, Winter Confetti) -->
+  <canvas id="celebrationCanvas"></canvas>
+
+  <!-- Decorative Background Soft Clouds & Stars (Fixed Layer) -->
+  <div class="fixed inset-0 pointer-events-none overflow-hidden z-0">
+    <!-- Top Left Soft Cloud -->
+    <svg class="absolute -top-6 -left-10 w-64 h-36 text-ice-100/70 opacity-80" viewBox="0 0 240 120" fill="currentColor">
+      <path d="M45 95h145c22 0 38-15 38-34 0-17-13-31-30-33-5-18-22-31-42-31-18 0-33 10-40 25-6-3-12-5-19-5-21 0-38 16-40 36-15 3-26 15-26 30 0 7 6 12 14 12z"/>
+    </svg>
+    <!-- Bottom Right Soft Cloud -->
+    <svg class="absolute -bottom-8 -right-12 w-72 h-40 text-frost-100 opacity-90" viewBox="0 0 240 120" fill="currentColor">
+      <path d="M45 95h145c22 0 38-15 38-34 0-17-13-31-30-33-5-18-22-31-42-31-18 0-33 10-40 25-6-3-12-5-19-5-21 0-38 16-40 36-15 3-26 15-26 30 0 7 6 12 14 12z"/>
+    </svg>
+    <!-- Ambient Tiny Four-Point Stars -->
+    <svg class="absolute top-[14%] left-[12%] w-5 h-5 text-ice-300 animate-twinkle" viewBox="0 0 24 24" fill="currentColor">
+      <path d="M12 1L14.5 9.5L23 12L14.5 14.5L12 23L9.5 14.5L1 12L9.5 9.5L12 1Z"/>
+    </svg>
+    <svg class="absolute top-[22%] right-[14%] w-4 h-4 text-frost-300 animate-twinkle" style="animation-delay: 1.1s;" viewBox="0 0 24 24" fill="currentColor">
+      <path d="M12 1L14.5 9.5L23 12L14.5 14.5L12 23L9.5 14.5L1 12L9.5 9.5L12 1Z"/>
+    </svg>
+    <svg class="absolute bottom-[18%] left-[16%] w-4 h-4 text-ice-200 animate-twinkle" style="animation-delay: 2s;" viewBox="0 0 24 24" fill="currentColor">
+      <path d="M12 1L14.5 9.5L23 12L14.5 14.5L12 23L9.5 14.5L1 12L9.5 9.5L12 1Z"/>
+    </svg>
+    <!-- Subtle Paw Watermarks -->
+    <svg class="absolute top-[68%] right-[10%] w-12 h-12 text-frost-200/55 rotate-12" viewBox="0 0 64 64" fill="currentColor">
+      <ellipse cx="32" cy="42" rx="13" ry="10"/>
+      <circle cx="17" cy="27" r="5"/>
+      <circle cx="27" cy="20" r="5.5"/>
+      <circle cx="38" cy="20" r="5.5"/>
+      <circle cx="47" cy="27" r="5"/>
+    </svg>
+    <svg class="absolute top-[30%] left-[8%] w-10 h-10 text-ice-200/50 -rotate-12" viewBox="0 0 64 64" fill="currentColor">
+      <ellipse cx="32" cy="42" rx="13" ry="10"/>
+      <circle cx="17" cy="27" r="5"/>
+      <circle cx="27" cy="20" r="5.5"/>
+      <circle cx="38" cy="20" r="5.5"/>
+      <circle cx="47" cy="27" r="5"/>
+    </svg>
+  </div>
+
+  <!-- Minimal Floating Audio Pill (Top Right) -->
+  <header class="fixed top-4 right-4 z-40 flex items-center gap-2">
+    <button id="musicToggleBtn" type="button" aria-label="Toggle music"
+      class="glass-card px-3.5 py-2 rounded-full flex items-center gap-2.5 text-xs font-medium text-frost-600 hover:text-frost-700 transition-all duration-300 shadow-sm cursor-pointer">
+      <span id="discIcon" class="w-4 h-4 rounded-full bg-gradient-to-tr from-frost-300 via-ice-200 to-white border border-frost-300 flex items-center justify-center">
+        <span class="w-1.5 h-1.5 rounded-full bg-white"></span>
+      </span>
+      <span id="musicLabel" class="tracking-wide font-sans">Last.m4a</span>
+      <span id="soundWave" class="text-[10px] text-ice-400 font-semibold">off</span>
+    </button>
+  </header>
+
+  <!-- Subtle Toast Notice (Non-intrusive, never alert()) -->
+  <div id="softNotice" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 opacity-0 pointer-events-none transition-all duration-500">
+    <div class="glass-card px-4 py-2 rounded-full text-xs text-frost-600 flex items-center gap-2 shadow-md">
+      <span id="softNoticeText">put `Last.m4a` in the same folder or tap here to pick audio</span>
+      <button id="pickAudioBtn" type="button" class="underline text-frost-700 font-medium cursor-pointer">browse</button>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- VIEW 1: OPENING PAGE (DIGITAL LETTER)                     -->
+  <!-- ========================================================= -->
+  <main id="view1" class="view-section active">
+    <div class="w-full max-w-md mx-auto flex flex-col items-center text-center">
+      
+      <!-- Cute Peeking White Puppy Illustration above the Envelope -->
+      <div class="relative -mb-5 z-20 animate-float pointer-events-none">
+        <svg class="w-28 h-24 drop-shadow-sm" viewBox="0 0 140 115" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <!-- Fluffy Ears -->
+          <path class="animate-ear" d="M36 42C24 44 17 58 21 71C24 80 34 79 39 70" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="2.2" stroke-linecap="round"/>
+          <path class="animate-ear" d="M104 42C116 44 123 58 119 71C116 80 106 79 101 70" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="2.2" stroke-linecap="round"/>
+          <!-- Fluffy White Head -->
+          <path d="M38 56C38 35 52 23 70 23C88 23 102 35 102 56C102 74 89 85 70 85C51 85 38 74 38 56Z" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="2.2"/>
+          <!-- Top Head Fluff Tuft -->
+          <path d="M62 24C65 18 71 17 73 23C76 18 81 20 80 25" stroke="#CBD5E1" stroke-width="2" stroke-linecap="round" fill="#FFFFFF"/>
+          <!-- Soft Icy-Blue Scarf -->
+          <path d="M45 81C54 87 86 87 95 81C98 86 95 93 88 94C76 96 64 96 52 94C45 93 42 86 45 81Z" fill="#E0F2FE" stroke="#BAE6FD" stroke-width="1.8"/>
+          <path d="M78 88L83 103L91 100L86 86" fill="#BAE6FD" stroke="#7DD3FC" stroke-width="1.5" stroke-linejoin="round"/>
+          <!-- Eyes -->
+          <circle cx="57" cy="54" r="3.6" fill="#334155"/>
+          <circle cx="58.2" cy="52.8" r="1.2" fill="#FFFFFF"/>
+          <circle cx="83" cy="54" r="3.6" fill="#334155"/>
+          <circle cx="84.2" cy="52.8" r="1.2" fill="#FFFFFF"/>
+          <!-- Soft Icy-Silver Cheeks (No Pink!) -->
+          <ellipse cx="49" cy="61" rx="4.5" ry="2.5" fill="#E0F2FE"/>
+          <ellipse cx="91" cy="61" rx="4.5" ry="2.5" fill="#E0F2FE"/>
+          <!-- Button Nose & Sweet Smile -->
+          <ellipse cx="70" cy="60" rx="4.2" ry="3" fill="#334155"/>
+          <path d="M64 66C66.5 69 69 68 70 65.5C71 68 73.5 69 76 66" stroke="#475569" stroke-width="2" stroke-linecap="round"/>
+          <!-- Little Paws Resting on Envelope Edge -->
+          <ellipse cx="50" cy="96" rx="9" ry="6.5" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="2"/>
+          <ellipse cx="90" cy="96" rx="9" ry="6.5" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="2"/>
+        </svg>
+      </div>
+
+      <!-- Interactive Digital Letter Envelope -->
+      <div class="envelope-stage w-full flex justify-center">
+        <div id="envelopeBox" class="envelope-wrapper glass-card rounded-3xl p-6 sm:p-8 pt-9 relative overflow-hidden">
+          
+          <!-- Inner Sliding Letter Preview -->
+          <div class="letter-peek absolute left-6 right-6 top-6 h-24 bg-white rounded-2xl border border-ice-200 shadow-sm flex flex-col items-center justify-start pt-3 pointer-events-none z-10">
+            <span class="font-hand text-ice-400 text-lg tracking-wide">for you ❄</span>
+            <div class="w-16 h-0.5 bg-frost-200 rounded-full mt-1"></div>
+          </div>
+
+          <!-- Top Envelope Flap SVG -->
+          <div class="envelope-flap absolute top-0 left-0 right-0 h-28 pointer-events-none">
+            <svg class="w-full h-full drop-shadow-sm" viewBox="0 0 400 120" preserveAspectRatio="none">
+              <path d="M0 0 L200 96 L400 0 Z" fill="rgba(240, 249, 255, 0.95)" stroke="#E2E8F0" stroke-width="2"/>
+            </svg>
+            <!-- Icy-Blue Paw Wax Seal -->
+            <div class="wax-seal absolute left-1/2 top-[68px] -translate-x-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-gradient-to-br from-white via-ice-100 to-ice-200 border-2 border-white shadow-md flex items-center justify-center">
+              <svg class="w-5 h-5 text-frost-600" viewBox="0 0 64 64" fill="currentColor">
+                <ellipse cx="32" cy="42" rx="13" ry="10"/>
+                <circle cx="17" cy="27" r="5"/>
+                <circle cx="27" cy="20" r="5.5"/>
+                <circle cx="38" cy="20" r="5.5"/>
+                <circle cx="47" cy="27" r="5"/>
+              </svg>
+            </div>
+          </div>
+
+          <!-- Letter Front Content -->
+          <div class="relative z-15 mt-16 pt-4 flex flex-col items-center">
+            <span class="inline-flex items-center gap-1.5 text-[11px] uppercase tracking-[0.22em] text-frost-400 mb-2 font-medium">
+              <span class="w-1.5 h-1.5 rounded-full bg-ice-300"></span>
+              a little note
+              <span class="w-1.5 h-1.5 rounded-full bg-ice-300"></span>
+            </span>
+
+            <h1 class="font-serif italic font-semibold text-3xl sm:text-4xl text-frost-700 tracking-tight mb-4">hiii, kamu!</h1>
+
+            <p class="text-sm sm:text-[15px] leading-relaxed text-frost-600 font-normal mb-7 px-1">jadi, aku bikin sesuatu kecil buat kamu. sebenernya nggak ada alasan khusus sih, cuma pengen bikin sesuatu yang bisa bikin kamu senyum sedikit. hope you like it!</p>
+
+            <button id="openLetterBtn" type="button"
+              class="btn-winter px-7 py-3.5 rounded-full font-serif italic font-semibold text-lg tracking-wide cursor-pointer inline-flex items-center gap-2.5">
+              <span>open my letter</span>
+              <svg class="w-4 h-4 text-frost-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- ========================================================= -->
+  <!-- VIEW 2: COMPLIMENT PAGE (PERSONAL DIGITAL DIARY)          -->
+  <!-- ========================================================= -->
+  <section id="view2" class="view-section">
+    <div class="w-full max-w-lg mx-auto relative">
+      
+      <!-- Corner Resting White Puppy Illustration -->
+      <div class="flex justify-between items-end px-4 -mb-3 relative z-20 pointer-events-none">
+        <div class="flex items-center gap-1.5 text-frost-400 pb-4">
+          <svg class="w-4 h-4 text-ice-300" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 1L14.5 9.5L23 12L14.5 14.5L12 23L9.5 14.5L1 12L9.5 9.5L12 1Z"/>
+          </svg>
+          <span class="font-hand text-xl text-frost-400">personal note</span>
+        </div>
+
+        <!-- Cozy White Puppy Illustration -->
+        <svg class="w-24 h-20 animate-float" viewBox="0 0 130 105" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <!-- Fluffy Body Lying Cozy -->
+          <ellipse cx="68" cy="76" rx="34" ry="20" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="2"/>
+          <!-- Cute Wagging Tail -->
+          <path d="M98 68C108 60 115 65 110 74C107 79 101 80 97 78" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="2" stroke-linecap="round"/>
+          <!-- Ears -->
+          <path d="M31 44C21 47 17 59 22 68C25 73 32 71 35 64" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="2"/>
+          <path d="M77 44C87 47 91 59 86 68C83 73 76 71 73 64" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="2"/>
+          <!-- Head -->
+          <circle cx="54" cy="52" r="24" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="2"/>
+          <!-- Eyes -->
+          <circle cx="45" cy="50" r="2.8" fill="#334155"/>
+          <circle cx="63" cy="50" r="2.8" fill="#334155"/>
+          <!-- Soft Blue Cheeks -->
+          <ellipse cx="39" cy="55" rx="3.5" ry="2" fill="#E0F2FE"/>
+          <ellipse cx="69" cy="55" rx="3.5" ry="2" fill="#E0F2FE"/>
+          <!-- Nose & Smile -->
+          <ellipse cx="54" cy="55" rx="3.2" ry="2.2" fill="#334155"/>
+          <path d="M49.5 60C51.5 62 53.5 61 54 59.5C54.5 61 56.5 62 58.5 60" stroke="#475569" stroke-width="1.8" stroke-linecap="round"/>
+          <!-- Front Paws -->
+          <ellipse cx="42" cy="91" rx="8" ry="5" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="2"/>
+          <ellipse cx="64" cy="91" rx="8" ry="5" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="2"/>
+        </svg>
+      </div>
+
+      <!-- Digital Diary Sheet -->
+      <div class="glass-card diary-paper rounded-3xl p-6 sm:p-9 relative overflow-hidden">
+        <!-- Subtle Left Margin Line -->
+        <div class="hidden sm:block absolute top-0 bottom-0 left-9 w-[1px] bg-ice-200/70"></div>
+
+        <!-- Tiny Paw Watermark Inside Card -->
+        <svg class="absolute bottom-5 right-6 w-14 h-14 text-ice-100/80 -rotate-12 pointer-events-none" viewBox="0 0 64 64" fill="currentColor">
+          <ellipse cx="32" cy="42" rx="13" ry="10"/>
+          <circle cx="17" cy="27" r="5"/>
+          <circle cx="27" cy="20" r="5.5"/>
+          <circle cx="38" cy="20" r="5.5"/>
+          <circle cx="47" cy="27" r="5"/>
+        </svg>
+
+        <!-- EXACT COMPLIMENT TEXT (DO NOT MODIFY A SINGLE CHARACTER) -->
+        <div class="relative z-10 sm:pl-5 text-left">
+          <p class="font-sans text-[14.5px] sm:text-[15.5px] leading-[32px] text-frost-700 whitespace-pre-line font-normal">first of all, i just wanna say that you're genuinely so cute. like, ridiculously adorable. i like the way you talk, i like your voice, i like your account, and honestly, i think i like you too.
+you have this really soft and sweet vibe, and for some reason, you always remind me of a little white puppy. you're just naturally adorable without even trying, and i don't think you realize how cute you actually are. i could listen to you yap about anything all day and still want to hear more. you're just that lovely, and it's kinda unfair how effortlessly cute you are...</p>
+        </div>
+
+        <!-- Continue Button -->
+        <div class="relative z-10 mt-8 flex justify-end sm:pl-5">
+          <button id="continueBtn" type="button"
+            class="btn-winter px-7 py-3 rounded-full font-serif italic font-semibold text-lg text-frost-700 cursor-pointer inline-flex items-center gap-2">
+            <span>continue</span>
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ========================================================= -->
+  <!-- VIEW 3: QUESTION PAGE (WITH RUNAWAY NO BUTTON)            -->
+  <!-- ========================================================= -->
+  <section id="view3" class="view-section">
+    <div id="questionCard" class="glass-card w-full max-w-md mx-auto rounded-3xl p-7 sm:p-10 text-center relative">
+      
+      <!-- Curious White Puppy Looking Up -->
+      <div class="flex justify-center -mt-2 mb-3 pointer-events-none">
+        <svg class="w-24 h-24 animate-float" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <!-- Tiny Star Above Head -->
+          <path class="animate-twinkle" d="M92 18L94 24L100 26L94 28L92 34L90 28L84 26L90 24L92 18Z" fill="#7DD3FC"/>
+          <!-- Fluffy Ears (One Slightly Tilted Curious) -->
+          <path d="M30 46C18 44 13 57 19 68C23 75 31 73 35 65" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="2.2"/>
+          <path d="M88 42C99 36 108 48 103 60C100 68 92 68 87 61" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="2.2"/>
+          <!-- Sitting Fluffy Body -->
+          <path d="M39 74C35 88 38 102 46 105H74C82 102 85 88 81 74" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="2.2"/>
+          <!-- Head -->
+          <circle cx="60" cy="54" r="26" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="2.2"/>
+          <!-- Big Curious Eyes -->
+          <circle cx="49" cy="51" r="3.8" fill="#334155"/>
+          <circle cx="50.3" cy="49.7" r="1.3" fill="#FFFFFF"/>
+          <circle cx="71" cy="51" r="3.8" fill="#334155"/>
+          <circle cx="72.3" cy="49.7" r="1.3" fill="#FFFFFF"/>
+          <!-- Soft Cheeks -->
+          <ellipse cx="42" cy="58" rx="4" ry="2.2" fill="#E0F2FE"/>
+          <ellipse cx="78" cy="58" rx="4" ry="2.2" fill="#E0F2FE"/>
+          <!-- Nose & Curious Little Mouth -->
+          <ellipse cx="60" cy="57" rx="3.8" ry="2.6" fill="#334155"/>
+          <path d="M55 63C57 65.5 59.5 64.5 60 62.5C60.5 64.5 63 65.5 65 63" stroke="#475569" stroke-width="2" stroke-linecap="round"/>
+          <!-- Paws -->
+          <ellipse cx="49" cy="104" rx="7.5" ry="4.8" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="2"/>
+          <ellipse cx="71" cy="104" rx="7.5" ry="4.8" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="2"/>
+        </svg>
+      </div>
+
+      <!-- EXACT QUESTION TEXT (PRESERVING LINE BREAKS & PUNCTUATION) -->
+      <div class="text-center mb-8">
+        <p class="font-sans text-[15px] sm:text-base leading-relaxed text-frost-700 whitespace-pre-line font-normal">nah, sekarang aku punya satu pertanyaan buat kamu.
+<span class="font-serif italic font-semibold text-2xl sm:text-[27px] text-frost-700 block my-2.5 tracking-tight">would you like to be my FWA?</span>aku pengen kenal kamu lebih jauh, dengerin cerita random kamu, baca spam chat kamu, ngobrol tentang hal-hal nggak penting, saling ganggu.
+<span class="font-hand text-2xl text-frost-600 block mt-2">so, what do you say?</span></p>
+      </div>
+
+      <!-- Action Buttons Container -->
+      <div id="buttonsRow" class="flex items-center justify-center gap-4 min-h-[54px] relative">
+        <!-- Stationary YES Button -->
+        <button id="yesBtn" type="button"
+          class="btn-winter min-w-[118px] px-8 py-3.5 rounded-full font-serif italic font-bold text-lg tracking-wider text-frost-700 cursor-pointer z-20">
+          YES
+        </button>
+
+        <!-- Placeholder Spacer so YES never shifts when NO becomes position:fixed -->
+        <div id="noPlaceholder" class="min-w-[110px] h-[48px] hidden"></div>
+
+        <!-- Runaway NO Button -->
+        <button id="noBtn" type="button" tabindex="-1" aria-label="No"
+          class="min-w-[110px] px-7 py-3.5 rounded-full font-serif italic font-semibold text-base tracking-wider cursor-pointer z-30">
+          NO
+        </button>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ========================================================= -->
+  <!-- VIEW 4: CELEBRATION PAGE                                  -->
+  <!-- ========================================================= -->
+  <section id="view4" class="view-section">
+    <div class="glass-card w-full max-w-md mx-auto rounded-3xl p-8 sm:p-10 text-center relative overflow-hidden">
+      
+      <!-- Soft Ambient Glow Ring -->
+      <div class="absolute -top-16 left-1/2 -translate-x-1/2 w-64 h-64 rounded-full bg-ice-200/35 blur-2xl pointer-events-none"></div>
+
+      <!-- Happy Excited White Puppy with Wagging Tail -->
+      <div class="relative z-10 flex justify-center mb-4">
+        <svg class="w-32 h-28 animate-float" viewBox="0 0 150 125" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <!-- Floating Tiny White & Icy-Blue Hearts Around Puppy -->
+          <path d="M26 32C26 28 31 26 33 30C35 26 40 28 40 32C40 37 33 41 33 41C33 41 26 37 26 32Z" fill="#BAE6FD"/>
+          <path d="M114 26C114 23 118 21.5 119.5 24.5C121 21.5 125 23 125 26C125 30 119.5 33 119.5 33C119.5 33 114 30 114 26Z" fill="#7DD3FC"/>
+          
+          <!-- Wagging Fluffy Tail -->
+          <g class="animate-tail">
+            <path d="M105 84C118 73 126 78 121 89C118 95 110 96 104 93" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="2.2" stroke-linecap="round"/>
+          </g>
+
+          <!-- Happy Bouncing Ears -->
+          <path class="animate-ear" d="M40 44C26 40 20 53 26 65C30 73 39 71 43 62" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="2.2"/>
+          <path class="animate-ear" d="M98 44C112 40 118 53 112 65C108 73 99 71 95 62" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="2.2"/>
+
+          <!-- Sitting Happy Body -->
+          <path d="M48 76C44 92 47 107 56 110H84C93 107 96 92 92 76" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="2.2"/>
+          
+          <!-- Icy-Blue Collar -->
+          <path d="M53 77C62 82 78 82 87 77" stroke="#7DD3FC" stroke-width="4.5" stroke-linecap="round"/>
+          <circle cx="70" cy="82" r="3.2" fill="#E0F2FE" stroke="#7DD3FC" stroke-width="1.5"/>
+
+          <!-- Head -->
+          <circle cx="70" cy="54" r="27" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="2.2"/>
+
+          <!-- Happy Squinting Arc Eyes (^ ^) -->
+          <path d="M55 51C57 47 61 47 63 51" stroke="#334155" stroke-width="2.6" stroke-linecap="round"/>
+          <path d="M77 51C79 47 83 47 85 51" stroke="#334155" stroke-width="2.6" stroke-linecap="round"/>
+
+          <!-- Soft Icy-Blue Cheeks -->
+          <ellipse cx="51" cy="57" rx="4.5" ry="2.5" fill="#E0F2FE"/>
+          <ellipse cx="89" cy="57" rx="4.5" ry="2.5" fill="#E0F2FE"/>
+
+          <!-- Nose & Happy Open Smile -->
+          <ellipse cx="70" cy="56" rx="4" ry="2.8" fill="#334155"/>
+          <path d="M63 62C65 68 75 68 77 62" fill="#BAE6FD" stroke="#475569" stroke-width="2" stroke-linecap="round"/>
+
+          <!-- Happy Paws -->
+          <ellipse cx="58" cy="109" rx="8.5" ry="5.2" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="2"/>
+          <ellipse cx="82" cy="109" rx="8.5" ry="5.2" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="2"/>
+        </svg>
+      </div>
+
+      <!-- EXACT CELEBRATION TEXTS -->
+      <div class="relative z-10 space-y-3">
+        <p class="font-hand text-2xl sm:text-3xl text-ice-400 tracking-wide">WAIT, REALLY?</p>
+        
+        <h2 class="font-serif italic font-bold text-2xl sm:text-3xl text-frost-700 leading-snug tracking-tight">YAY! YOU JUST MADE ME REALLY HAPPY.</h2>
+        
+        <div class="w-12 h-[1.5px] bg-gradient-to-r from-transparent via-ice-300 to-transparent mx-auto my-3"></div>
+        
+        <p class="font-sans text-[15px] sm:text-base text-frost-600 leading-relaxed pt-1">okay, now i have an excuse to bother you more often.</p>
+      </div>
+
+      <!-- Subtle Paw Print Footer Stamp -->
+      <div class="relative z-10 mt-7 flex items-center justify-center gap-2 text-frost-400">
+        <svg class="w-4 h-4 text-ice-300" viewBox="0 0 64 64" fill="currentColor">
+          <ellipse cx="32" cy="42" rx="13" ry="10"/>
+          <circle cx="17" cy="27" r="5"/>
+          <circle cx="27" cy="20" r="5.5"/>
+          <circle cx="38" cy="20" r="5.5"/>
+          <circle cx="47" cy="27" r="5"/>
+        </svg>
+        <span class="font-hand text-lg text-frost-400">official fwa unlocked</span>
+      </div>
+
+    </div>
+  </section>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* ============================================================
+         1. AUDIO CONTROLLER (Last.m4a + Graceful Fallback)
+         ============================================================ */
+      const bgMusic = document.getElementById('bgMusic');
+      const musicToggleBtn = document.getElementById('musicToggleBtn');
+      const discIcon = document.getElementById('discIcon');
+      const soundWave = document.getElementById('soundWave');
+      const musicLabel = document.getElementById('musicLabel');
+      const softNotice = document.getElementById('softNotice');
+      const pickAudioBtn = document.getElementById('pickAudioBtn');
+      const audioFallbackInput = document.getElementById('audioFallbackInput');
+
+      let isMusicPlaying = false;
+      let audioLoadFailed = false;
+
+      bgMusic.volume = 0.65;
+
+      function updateMusicUI(playing) {
+        isMusicPlaying = playing;
+        if (playing) {
+          discIcon.classList.add('spin-disc');
+          soundWave.textContent = 'on';
+          soundWave.classList.remove('text-frost-400');
+          soundWave.classList.add('text-ice-400');
+        } else {
+          discIcon.classList.remove('spin-disc');
+          soundWave.textContent = 'off';
+        }
+      }
+
+      bgMusic.addEventListener('error', () => {
+        audioLoadFailed = true;
+      });
+
+      function showAudioNotice() {
+        softNotice.classList.remove('opacity-0', 'pointer-events-none');
+        softNotice.classList.add('opacity-100');
+        setTimeout(() => {
+          softNotice.classList.add('opacity-0', 'pointer-events-none');
+          softNotice.classList.remove('opacity-100');
+        }, 6500);
+      }
+
+      async function tryPlayMusic(showNoticeOnFail = false) {
+        try {
+          await bgMusic.play();
+          updateMusicUI(true);
+        } catch (err) {
+          updateMusicUI(false);
+          if (showNoticeOnFail || audioLoadFailed) {
+            showAudioNotice();
+          }
+        }
+      }
+
+      musicToggleBtn.addEventListener('click', () => {
+        if (isMusicPlaying) {
+          bgMusic.pause();
+          updateMusicUI(false);
+        } else {
+          tryPlayMusic(true);
+        }
+      });
+
+      pickAudioBtn.addEventListener('click', () => {
+        audioFallbackInput.click();
+      });
+
+      audioFallbackInput.addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (file) {
+          const url = URL.createObjectURL(file);
+          bgMusic.src = url;
+          musicLabel.textContent = file.name.slice(0, 14);
+          audioLoadFailed = false;
+          tryPlayMusic(false);
+          softNotice.classList.add('opacity-0', 'pointer-events-none');
+        }
+      });
+
+      /* ============================================================
+         2. PAGE NAVIGATION & DIGITAL LETTER TRANSITION
+         ============================================================ */
+      const views = {
+        v1: document.getElementById('view1'),
+        v2: document.getElementById('view2'),
+        v3: document.getElementById('view3'),
+        v4: document.getElementById('view4'),
+      };
+
+      let currentView = 'v1';
+
+      function switchView(fromKey, toKey) {
+        const fromEl = views[fromKey];
+        const toEl = views[toKey];
+        if (!fromEl || !toEl || currentView === toKey) return;
+
+        fromEl.classList.add('exiting');
+        fromEl.classList.remove('active');
+
+        setTimeout(() => {
+          fromEl.classList.remove('exiting');
+          toEl.classList.add('active');
+          currentView = toKey;
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }, 420);
+      }
+
+      const openLetterBtn = document.getElementById('openLetterBtn');
+      const envelopeBox = document.getElementById('envelopeBox');
+
+      openLetterBtn.addEventListener('click', () => {
+        // Trigger envelope opening animation
+        envelopeBox.classList.add('envelope-open');
+        openLetterBtn.disabled = true;
+
+        // Start playing Last.m4a on user gesture
+        tryPlayMusic(false);
+
+        // Smoothly transition into Compliment Page after flap opens & letter slides up
+        setTimeout(() => {
+          switchView('v1', 'v2');
+        }, 950);
+      });
+
+      const continueBtn = document.getElementById('continueBtn');
+      continueBtn.addEventListener('click', () => {
+        switchView('v2', 'v3');
+      });
+
+      /* ============================================================
+         3. RUNAWAY "NO" BUTTON (DESKTOP PROXIMITY + MOBILE TOUCH)
+         ============================================================ */
+      const noBtn = document.getElementById('noBtn');
+      const yesBtn = document.getElementById('yesBtn');
+      const noPlaceholder = document.getElementById('noPlaceholder');
+      const questionCard = document.getElementById('questionCard');
+
+      let isNoDetached = false;
+      let lastDodgeTime = 0;
+
+      // Helper: Check if two rectangles overlap with a safety margin
+      function rectsOverlap(r1, r2, margin = 18) {
+        return !(
+          r1.right + margin < r2.left ||
+          r1.left - margin > r2.right ||
+          r1.bottom + margin < r2.top ||
+          r1.top - margin > r2.bottom
+        );
+      }
+
+      function dodgeNoButton(pointerX = null, pointerY = null) {
+        if (currentView !== 'v3') return;
+
+        const now = Date.now();
+        if (now - lastDodgeTime < 90) return; // Prevent jitter loops while still instant
+        lastDodgeTime = now;
+
+        const btnRect = noBtn.getBoundingClientRect();
+        const btnW = btnRect.width || 112;
+        const btnH = btnRect.height || 48;
+
+        // Detach NO button into fixed viewport positioning on first dodge
+        // while keeping noPlaceholder visible so YES button NEVER shifts
+        if (!isNoDetached) {
+          noPlaceholder.style.width = `${btnW}px`;
+          noPlaceholder.style.height = `${btnH}px`;
+          noPlaceholder.classList.remove('hidden');
+
+          noBtn.style.position = 'fixed';
+          noBtn.style.left = `${btnRect.left}px`;
+          noBtn.style.top = `${btnRect.top}px`;
+          noBtn.style.margin = '0';
+          noBtn.style.zIndex = '50';
+          isNoDetached = true;
+        }
+
+        const vw = window.innerWidth;
+        const vh = window.innerHeight;
+        const edgePadding = 24;
+
+        const minX = edgePadding;
+        const maxX = Math.max(edgePadding + 10, vw - btnW - edgePadding);
+        const minY = Math.max(edgePadding, 64); // Keep clear of top music pill
+        const maxY = Math.max(minY + 10, vh - btnH - edgePadding);
+
+        const yesRect = yesBtn.getBoundingClientRect();
+        const cardRect = questionCard.getBoundingClientRect();
+
+        let bestX = minX;
+        let bestY = minY;
+        let foundSafeSpot = false;
+
+        // Try up to 60 candidate positions to find one that:
+        // 1. Stays strictly inside viewport
+        // 2. Never overlaps YES button
+        // 3. Ideally stays outside the center card text area (or at least away from YES)
+        // 4. Jumps far away from the current cursor/finger position
+        for (let i = 0; i < 60; i++) {
+          const candX = minX + Math.random() * (maxX - minX);
+          const candY = minY + Math.random() * (maxY - minY);
+          const candRect = {
+            left: candX,
+            top: candY,
+            right: candX + btnW,
+            bottom: candY + btnH
+          };
+
+          // Must NEVER touch or overlap YES button
+          if (rectsOverlap(candRect, yesRect, 28)) continue;
+
+          // Must jump at least 110px away from current position
+          const distFromCurrent = Math.hypot(candX - btnRect.left, candY - btnRect.top);
+          if (distFromCurrent < 110) continue;
+
+          // If pointer coordinates are known, stay far from pointer
+          if (pointerX !== null && pointerY !== null) {
+            const distFromPointer = Math.hypot(
+              candX + btnW / 2 - pointerX,
+              candY + btnH / 2 - pointerY
+            );
+            if (distFromPointer < 135) continue;
+          }
+
+          // Prefer spots that don't cover the question text/card if screen space allows
+          if (vw > 440 && vh > 620 && rectsOverlap(candRect, cardRect, 12) && i < 40) {
+            continue;
+          }
+
+          bestX = candX;
+          bestY = candY;
+          foundSafeSpot = true;
+          break;
+        }
+
+        // Fallback if screen is very small: guarantee no overlap with YES button
+        if (!foundSafeSpot) {
+          const safeTop = yesRect.top > vh / 2 ? minY : maxY;
+          const safeLeft = yesRect.left > vw / 2 ? minX : maxX;
+          bestX = safeLeft;
+          bestY = safeTop;
+        }
+
+        // Subtle playful tilt during dodge
+        const tilt = (Math.random() - 0.5) * 14;
+        noBtn.style.left = `${Math.round(bestX)}px`;
+        noBtn.style.top = `${Math.round(bestY)}px`;
+        noBtn.style.transform = `rotate(${tilt.toFixed(1)}deg)`;
+      }
+
+      // Desktop proximity detection (triggers BEFORE cursor even touches NO button)
+      document.addEventListener('mousemove', (e) => {
+        if (currentView !== 'v3') return;
+        const rect = noBtn.getBoundingClientRect();
+        const buffer = 82; // 82px force-field radius around the NO button
+
+        const closestX = Math.max(rect.left, Math.min(e.clientX, rect.right));
+        const closestY = Math.max(rect.top, Math.min(e.clientY, rect.bottom));
+        const distance = Math.hypot(e.clientX - closestX, e.clientY - closestY);
+
+        if (distance < buffer) {
+          dodgeNoButton(e.clientX, e.clientY);
+        }
+      }, { passive: true });
+
+      // Mobile finger approach detection via touchmove
+      document.addEventListener('touchmove', (e) => {
+        if (currentView !== 'v3' || !e.touches || !e.touches[0]) return;
+        const touch = e.touches[0];
+        const rect = noBtn.getBoundingClientRect();
+        const buffer = 68;
+
+        const closestX = Math.max(rect.left, Math.min(touch.clientX, rect.right));
+        const closestY = Math.max(rect.top, Math.min(touch.clientY, rect.bottom));
+        const distance = Math.hypot(touch.clientX - closestX, touch.clientY - closestY);
+
+        if (distance < buffer) {
+          dodgeNoButton(touch.clientX, touch.clientY);
+        }
+      }, { passive: true });
+
+      // Direct touchstart / pointerdown / mouseenter / click shields — NEVER triggers action
+      noBtn.addEventListener('touchstart', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        const t = e.touches && e.touches[0];
+        dodgeNoButton(t ? t.clientX : null, t ? t.clientY : null);
+      }, { passive: false });
+
+      noBtn.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        dodgeNoButton(e.clientX, e.clientY);
+      });
+
+      noBtn.addEventListener('mouseenter', (e) => {
+        dodgeNoButton(e.clientX, e.clientY);
+      });
+
+      noBtn.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        dodgeNoButton(e.clientX, e.clientY);
+      });
+
+      // Keep detached NO button inside viewport on window resize / orientation change
+      window.addEventListener('resize', () => {
+        if (isNoDetached && currentView === 'v3') {
+          dodgeNoButton();
+        }
+      });
+
+      /* ============================================================
+         4. YES BUTTON -> CELEBRATION VIEW + PARTICLES
+         ============================================================ */
+      yesBtn.addEventListener('click', () => {
+        // Hide runaway NO button cleanly when transitioning to celebration
+        noBtn.style.opacity = '0';
+        noBtn.style.pointerEvents = 'none';
+
+        if (!isMusicPlaying) {
+          tryPlayMusic(false);
+        }
+
+        switchView('v3', 'v4');
+        startCelebrationEffects();
+      });
+
+      /* ============================================================
+         5. AMBIENT FALLING SNOWFLAKES CANVAS (ALL VIEWS)
+         ============================================================ */
+      const snowCanvas = document.getElementById('snowCanvas');
+      const snowCtx = snowCanvas.getContext('2d');
+      let snowflakes = [];
+
+      function resizeSnowCanvas() {
+        snowCanvas.width = window.innerWidth;
+        snowCanvas.height = window.innerHeight;
+      }
+
+      function initSnowflakes() {
+        resizeSnowCanvas();
+        const count = Math.min(55, Math.floor((window.innerWidth * window.innerHeight) / 22000));
+        snowflakes = Array.from({ length: Math.max(24, count) }, () => ({
+          x: Math.random() * snowCanvas.width,
+          y: Math.random() * snowCanvas.height,
+          r: 1.5 + Math.random() * 3.2,
+          speedY: 0.35 + Math.random() * 0.75,
+          drift: (Math.random() - 0.5) * 0.45,
+          phase: Math.random() * Math.PI * 2,
+          isIcy: Math.random() > 0.45
+        }));
+      }
+
+      function drawSnow() {
+        snowCtx.clearRect(0, 0, snowCanvas.width, snowCanvas.height);
+
+        for (const f of snowflakes) {
+          f.y += f.speedY;
+          f.phase += 0.012;
+          f.x += f.drift + Math.sin(f.phase) * 0.25;
+
+          if (f.y > snowCanvas.height + 10) {
+            f.y = -10;
+            f.x = Math.random() * snowCanvas.width;
+          }
+          if (f.x > snowCanvas.width + 10) f.x = -10;
+          if (f.x < -10) f.x = snowCanvas.width + 10;
+
+          snowCtx.beginPath();
+          snowCtx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+          snowCtx.fillStyle = f.isIcy
+            ? 'rgba(186, 230, 253, 0.55)'
+            : 'rgba(203, 213, 225, 0.45)';
+          snowCtx.fill();
+        }
+
+        requestAnimationFrame(drawSnow);
+      }
+
+      window.addEventListener('resize', resizeSnowCanvas);
+
+      /* ============================================================
+         6. CELEBRATION CANVAS (PAW PRINTS, WHITE/ICY HEARTS, CONFETTI)
+         ============================================================ */
+      const celebCanvas = document.getElementById('celebrationCanvas');
+      const celebCtx = celebCanvas.getContext('2d');
+      let celebParticles = [];
+      let celebrationRunning = false;
+
+      function resizeCelebCanvas() {
+        celebCanvas.width = window.innerWidth;
+        celebCanvas.height = window.innerHeight;
+      }
+
+      function drawPawShape(ctx, x, y, size, rotation, color, alpha) {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(rotation);
+        ctx.globalAlpha = alpha;
+        ctx.fillStyle = color;
+
+        // Main pad
+        ctx.beginPath();
+        ctx.ellipse(0, size * 0.22, size * 0.42, size * 0.32, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Four toes
+        const toes = [
+          { x: -size * 0.45, y: -size * 0.22, r: size * 0.16 },
+          { x: -size * 0.16, y: -size * 0.42, r: size * 0.17 },
+          { x: size * 0.16, y: -size * 0.42, r: size * 0.17 },
+          { x: size * 0.45, y: -size * 0.22, r: size * 0.16 },
+        ];
+        for (const t of toes) {
+          ctx.beginPath();
+          ctx.arc(t.x, t.y, t.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+
+      function drawHeartShape(ctx, x, y, size, rotation, color, strokeColor, alpha) {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(rotation);
+        ctx.globalAlpha = alpha;
+        ctx.fillStyle = color;
+        ctx.strokeStyle = strokeColor;
+        ctx.lineWidth = 1.2;
+
+        const s = size * 0.55;
+        ctx.beginPath();
+        ctx.moveTo(0, s * 0.4);
+        ctx.bezierCurveTo(-s, -s * 0.4, -s * 1.6, s * 0.5, 0, s * 1.45);
+        ctx.bezierCurveTo(s * 1.6, s * 0.5, s, -s * 0.4, 0, s * 0.4);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      function spawnCelebrationBatch(burst = false) {
+        const types = ['paw', 'heart', 'confetti'];
+        const palette = ['#FFFFFF', '#E0F2FE', '#BAE6FD', '#7DD3FC', '#CBD5E1'];
+        const count = burst ? 48 : 2;
+
+        for (let i = 0; i < count; i++) {
+          const type = types[Math.floor(Math.random() * types.length)];
+          const isRising = type === 'heart' || (type === 'paw' && Math.random() > 0.4);
+
+          celebParticles.push({
+            type,
+            x: Math.random() * celebCanvas.width,
+            y: burst
+              ? (isRising ? celebCanvas.height + Math.random() * 140 : -Math.random() * 160)
+              : (isRising ? celebCanvas.height + 20 : -20),
+            vx: (Math.random() - 0.5) * 1.4,
+            vy: isRising ? -(0.9 + Math.random() * 1.6) : (1.1 + Math.random() * 1.8),
+            size: type === 'confetti' ? (5 + Math.random() * 5) : (11 + Math.random() * 8),
+            rotation: Math.random() * Math.PI * 2,
+            vRot: (Math.random() - 0.5) * 0.04,
+            color: palette[Math.floor(Math.random() * palette.length)],
+            alpha: 0.72 + Math.random() * 0.25,
+            isDiamond: Math.random() > 0.5
+          });
+        }
+      }
+
+      function animateCelebration() {
+        if (!celebrationRunning) return;
+        celebCtx.clearRect(0, 0, celebCanvas.width, celebCanvas.height);
+
+        if (celebParticles.length < 75 && Math.random() < 0.35) {
+          spawnCelebrationBatch(false);
+        }
+
+        for (let i = celebParticles.length - 1; i >= 0; i--) {
+          const p = celebParticles[i];
+          p.x += p.vx + Math.sin(p.y * 0.015) * 0.35;
+          p.y += p.vy;
+          p.rotation += p.vRot;
+
+          if (p.type === 'paw') {
+            drawPawShape(celebCtx, p.x, p.y, p.size, p.rotation, p.color === '#FFFFFF' ? '#CBD5E1' : p.color, p.alpha);
+          } else if (p.type === 'heart') {
+            drawHeartShape(celebCtx, p.x, p.y, p.size, p.rotation, p.color, '#BAE6FD', p.alpha);
+          } else {
+            // Delicate Winter Confetti (Pure White, Silver & Icy-Blue Flakes)
+            celebCtx.save();
+            celebCtx.translate(p.x, p.y);
+            celebCtx.rotate(p.rotation);
+            celebCtx.globalAlpha = p.alpha;
+            celebCtx.fillStyle = p.color;
+            celebCtx.strokeStyle = '#E2E8F0';
+            celebCtx.lineWidth = 0.8;
+
+            if (p.isDiamond) {
+              celebCtx.beginPath();
+              celebCtx.moveTo(0, -p.size);
+              celebCtx.lineTo(p.size * 0.65, 0);
+              celebCtx.lineTo(0, p.size);
+              celebCtx.lineTo(-p.size * 0.65, 0);
+              celebCtx.closePath();
+              celebCtx.fill();
+              celebCtx.stroke();
+            } else {
+              celebCtx.fillRect(-p.size / 2, -p.size / 3, p.size, p.size * 0.65);
+            }
+            celebCtx.restore();
+          }
+
+          if (p.y < -80 || p.y > celebCanvas.height + 80) {
+            celebParticles.splice(i, 1);
+          }
+        }
+
+        requestAnimationFrame(animateCelebration);
+      }
+
+      function startCelebrationEffects() {
+        resizeCelebCanvas();
+        if (!celebrationRunning) {
+          celebrationRunning = true;
+          spawnCelebrationBatch(true);
+          animateCelebration();
+        } else {
+          spawnCelebrationBatch(true);
+        }
+      }
+
+      window.addEventListener('resize', resizeCelebCanvas);
+
+      // Initialize ambient snowfall on window load
+      window.addEventListener('load', () => {
+        initSnowflakes();
+        drawSnow();
+        resizeCelebCanvas();
+      });
+    })();
+  </script>
+</body>
+</html>
